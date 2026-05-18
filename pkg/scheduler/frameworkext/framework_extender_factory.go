@@ -73,6 +73,7 @@ type extendedHandleOptions struct {
 	nodeResourceTopologyInformerFactory nrtinformers.SharedInformerFactory
 	reservationCache                    ReservationCache
 	reservationNominator                ReservationNominator
+	sharedReservationCache              ReservationCache
 	networkTopologyManager              networktopology.TreeManager
 	crossSchedulerNominator             *CrossSchedulerPodNominator
 	workloadAuditor                     workloadauditor.WorkloadAuditor
@@ -128,6 +129,12 @@ func WithCrossSchedulerPodNominator(nominator *CrossSchedulerPodNominator) Optio
 	}
 }
 
+func WithSharedReservationCache(c ReservationCache) Option {
+	return func(options *extendedHandleOptions) {
+		options.sharedReservationCache = c
+	}
+}
+
 func WithWorkloadAuditor(auditor workloadauditor.WorkloadAuditor) Option {
 	return func(options *extendedHandleOptions) {
 		options.workloadAuditor = auditor
@@ -153,6 +160,7 @@ type FrameworkExtenderFactory struct {
 
 	networkTopologyTreeManager networktopology.TreeManager
 	crossSchedulerNominator    *CrossSchedulerPodNominator
+	sharedReservationCache     ReservationCache
 
 	workloadAuditor workloadauditor.WorkloadAuditor
 
@@ -184,6 +192,7 @@ func NewFrameworkExtenderFactory(options ...Option) (*FrameworkExtenderFactory, 
 		errorHandlerDispatcher:              newErrorHandlerDispatcher(),
 		networkTopologyTreeManager:          handleOptions.networkTopologyManager,
 		crossSchedulerNominator:             handleOptions.crossSchedulerNominator,
+		sharedReservationCache:              handleOptions.sharedReservationCache,
 		workloadAuditor:                     handleOptions.workloadAuditor,
 		metricsRecorder:                     metrics.NewMetricsAsyncRecorder(1000, time.Second, wait.NeverStop),
 	}, nil
