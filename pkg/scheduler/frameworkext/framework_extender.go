@@ -85,6 +85,7 @@ type frameworkExtenderImpl struct {
 	preferNodesPlugin PreferNodesPlugin
 
 	reservationCache                       ReservationCache
+	sharedReservationCache                 ReservationCache
 	reservationNominator                   ReservationNominator
 	reservationFilterPlugins               []ReservationFilterPlugin
 	reservationScorePlugins                []ReservationScorePlugin
@@ -108,6 +109,11 @@ func NewFrameworkExtender(f *FrameworkExtenderFactory, fw framework.Framework) F
 		return f.Scheduler()
 	}
 
+	reservationCache := f.reservationCache
+	if f.sharedReservationCache != nil {
+		reservationCache = f.sharedReservationCache
+	}
+
 	frameworkExtender := &frameworkExtenderImpl{
 		Framework:                           fw,
 		errorHandlerDispatcher:              f.errorHandlerDispatcher,
@@ -116,7 +122,8 @@ func NewFrameworkExtender(f *FrameworkExtenderFactory, fw framework.Framework) F
 		koordinatorClientSet:                f.KoordinatorClientSet(),
 		koordinatorSharedInformerFactory:    f.koordinatorSharedInformerFactory,
 		nodeResourceTopologyInformerFactory: f.nodeResourceTopologyInformerFactory,
-		reservationCache:                    f.reservationCache,
+		reservationCache:                    reservationCache,
+		sharedReservationCache:              f.sharedReservationCache,
 		reservationNominator:                f.reservationNominator,
 		preFilterTransformers:               map[string]PreFilterTransformer{},
 		filterTransformers:                  map[string]FilterTransformer{},
@@ -277,6 +284,10 @@ func (ext *frameworkExtenderImpl) Scheduler() Scheduler {
 
 func (ext *frameworkExtenderImpl) GetReservationCache() ReservationCache {
 	return ext.reservationCache
+}
+
+func (ext *frameworkExtenderImpl) GetSharedReservationCache() ReservationCache {
+	return ext.sharedReservationCache
 }
 
 func (ext *frameworkExtenderImpl) GetReservationNominator() ReservationNominator {
